@@ -2,9 +2,26 @@
 
   <PropertyGroup>
     <!-- Using a newer SDK/runtime? Change this to net9.0 or net10.0. -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="BlazorFundamentals.Maui\**" />
+    <Content Remove="BlazorFundamentals.Maui\**" />
+    <None Remove="BlazorFundamentals.Maui\**" />
+    <EmbeddedResource Remove="BlazorFundamentals.Maui\**" />
+    <Compile Remove="BlazorFundamentals.Shared\**" />
+    <Content Remove="BlazorFundamentals.Shared\**" />
+    <None Remove="BlazorFundamentals.Shared\**" />
+    <EmbeddedResource Remove="BlazorFundamentals.Shared\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="BlazorFundamentals.Shared\BlazorFundamentals.Shared.csproj" />
+  </ItemGroup>
+
 </Project>
+
+

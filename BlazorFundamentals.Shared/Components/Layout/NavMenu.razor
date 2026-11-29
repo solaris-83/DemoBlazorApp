@@ -1,0 +1,115 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<header class="topbar">
+    <button class="menu-btn" aria-label="Toggle menu" aria-expanded="@open" @onclick="Toggle">&#9776;</button>
+    <span class="topbar-title">@Info?.Name</span>
+</header>
+<div class="nav-backdrop @(open ? "open" : "")" @onclick="Close"></div>
+
+<nav class="nav @(open ? "open" : "")">
+    <div class="brand">
+        <span class="brand-name">@Info?.Name</span>
+        <span class="brand-ver">v@(Info?.Version)</span>
+    </div>
+
+    @Render(items, 0)
+</nav>
+
+@code {
+    [CascadingParameter] public AppInfo? Info { get; set; }
+
+    // A menu entry is either a link (Href) or a group (Children). Groups can nest to any depth.
+    private record NavItem(string Title, string? Href = null, bool ExactMatch = false, NavItem[]? Children = null);
+
+    private static readonly NavItem[] items =
+    [
+        new("Overview", "", ExactMatch: true),
+        new("Basics", Children:
+        [
+            new("Events and state", "counter"),
+            new("Data binding", "binding"),
+            new("Components", Children:
+            [
+                new("Component parameters", "parameters"),
+                new("Lifecycle", "lifecycle"),
+            ]),
+        ]),
+        new("Data", Children:
+        [
+            new("Services (DI)", "todos"),
+            new("Forms and validation", "forms"),
+        ]),
+        new("Routing", "routing"),
+    ];
+
+    private bool open;
+    private readonly HashSet<string> expanded = new();
+
+    protected override void OnInitialized()
+    {
+        ExpandActivePath(items);
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        ExpandActivePath(items);
+        StateHasChanged();
+    }
+
+    // Opens every group that contains the current page; returns true if this list contains it.
+    private bool ExpandActivePath(IEnumerable<NavItem> list)
+    {
+        var found = false;
+        foreach (var item in list)
+        {
+            if (item.Children is not null)
+            {
+                if (ExpandActivePath(item.Children)) { expanded.Add(item.Title); found = true; }
+            }
+            else if (IsActive(item))
+            {
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private bool IsActive(NavItem item)
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
+        return item.ExactMatch ? path == item.Href : path == item.Href || path.StartsWith(item.Href + "/");
+    }
+
+    private void Toggle() => open = !open;
+    private void Close() => open = false;
+    private void ToggleGroup(string title) { if (!expanded.Remove(title)) expanded.Add(title); }
+
+    // Recursive template: renders links, and groups with their (collapsible) children.
+    private RenderFragment Render(IEnumerable<NavItem> list, int level) => @<text>
+        @foreach (var item in list)
+        {
+            var padding = $"padding-left: {1.25 + level * 1.0}rem";
+            if (item.Children is null)
+            {
+                <NavLink href="@item.Href" Match="@(item.ExactMatch ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                         style="@padding" @onclick="Close">@item.Title</NavLink>
+            }
+            else
+            {
+                var isOpen = expanded.Contains(item.Title);
+                <button class="nav-group @(isOpen ? "expanded" : "")" style="@padding" aria-expanded="@isOpen"
+                        @onclick="() => ToggleGroup(item.Title)">
+                    <span>@item.Title</span><span class="chevron">&#9656;</span>
+                </button>
+                @if (isOpen)
+                {
+                    <div class="nav-children">@Render(item.Children, level + 1)</div>
+                }
+            }
+        }
+    </text>;
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

@@ -36,7 +36,7 @@ code {
 a { color: var(--accent); }
 
 /* ---------- layout ---------- */
-.shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.shell { min-height: 100vh; }
 
 .nav {
     background: var(--side);
@@ -59,14 +59,36 @@ a { color: var(--accent); }
 .content { padding: 2rem clamp(1rem, 4vw, 3rem); max-width: 860px; width: 100%; }
 .lede { color: var(--muted); max-width: 62ch; margin: 0 0 1.5rem; }
 
-@media (max-width: 760px) {
-    .shell { grid-template-columns: 1fr; }
-    .nav { flex-direction: row; flex-wrap: wrap; padding: .75rem; gap: .25rem; }
-    .brand { width: 100%; padding: 0 .5rem .5rem; }
-    .nav a { padding: .35rem .6rem; border-left: 0; border-bottom: 2px solid transparent; font-size: .9rem; }
-    .nav a.active { border-bottom-color: #5eead4; }
+/* Hamburger top bar + slide-in drawer, on every screen size */
+.topbar {
+    display: flex; align-items: center; gap: .75rem;
+    position: sticky; top: 0; z-index: 20;
+    background: var(--side); color: #fff;
+    padding: .5rem .75rem; padding-top: calc(.5rem + env(safe-area-inset-top));
 }
+.menu-btn { background: none; border: 0; color: #fff; font-size: 1.6rem; line-height: 1; padding: .25rem .5rem; cursor: pointer; }
+.topbar-title { font-weight: 600; }
+.nav {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 280px; max-width: 85vw; z-index: 40;
+    padding-top: calc(1.25rem + env(safe-area-inset-top));
+    transform: translateX(-100%); transition: transform .2s ease;
+    overflow-y: auto;
+}
+.nav.open { transform: translateX(0); box-shadow: 4px 0 16px rgba(0,0,0,.35); }
+.nav-backdrop { display: none; }
+.nav-backdrop.open { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); }
 
+/* Nested menu groups */
+.nav-group {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; background: none; border: 0; border-left: 3px solid transparent;
+    color: #fff; font: inherit; font-weight: 600; text-align: left;
+    padding: .55rem 1.25rem; cursor: pointer;
+}
+.nav-group:hover { background: rgba(255,255,255,.06); }
+.nav-group .chevron { transition: transform .15s ease; color: #8fb3bd; }
+.nav-group.expanded .chevron { transform: rotate(90deg); }
+.nav-children { display: flex; flex-direction: column; }
 /* ---------- content blocks ---------- */
 .panel {
     background: var(--surface);
@@ -166,3 +188,5 @@ input:focus-visible, select:focus-visible, .btn:focus-visible {
     font-size: .85rem;
     color: var(--muted);
 }
+
+

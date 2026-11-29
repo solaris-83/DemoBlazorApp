@@ -24,6 +24,7 @@ app.UseAntiforgery();
 
 // 3. Map the root component (App.razor) and turn on the interactive server render mode.
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode()
+    .AddAdditionalAssemblies(typeof(Routes).Assembly);
 
 app.Run();
