@@ -1,0 +1,59 @@
+@page "/routing"
+@page "/routing/{Id:int}"
+@inject NavigationManager Nav
+
+<PageTitle>Routing</PageTitle>
+
+<h1>Routing</h1>
+<p class="lede">
+    A component can have several <code>@@page</code> routes. Route segments like
+    <code>{Id:int}</code> become parameters, and query strings can be read with
+    <code>[SupplyParameterFromQuery]</code>.
+</p>
+
+<section class="panel">
+    @if (Id is null)
+    {
+        <h2>Pick an item</h2>
+        <ul class="plain">
+            @for (var i = 1; i <= 3; i++)
+            {
+                <li><a href="routing/@i">Item @i</a></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <h2>Item @Id</h2>
+        <p>The <code>Id</code> came from the URL path and was converted to an <code>int</code>.</p>
+
+        <div class="row tabs">
+            <a class="btn @((Tab is null || Tab == "details") ? "primary" : "ghost")" href="routing/@Id?tab=details">Details</a>
+            <a class="btn @(Tab == "notes" ? "primary" : "ghost")" href="routing/@Id?tab=notes">Notes</a>
+        </div>
+
+        <p>Current tab (from the query string): <code>@(Tab ?? "details")</code></p>
+
+        <div class="row">
+            <button class="btn" @onclick="Next">Go to next item</button>
+            <a class="btn ghost" href="routing">Back to list</a>
+        </div>
+    }
+
+    <p class="note">Current URI: <code>@Nav.Uri</code></p>
+</section>
+
+@code {
+    // From the route template
+    [Parameter] public int? Id { get; set; }
+
+    // From ?tab=...
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private void Next()
+    {
+        // Programmatic navigation
+        var next = (Id ?? 0) % 3 + 1;
+        Nav.NavigateTo($"routing/{next}?tab={Tab ?? "details"}");
+    }
+}

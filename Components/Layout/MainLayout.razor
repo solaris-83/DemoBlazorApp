@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+
+@* CascadingValue makes AppInfo available to every component below, without passing parameters. *@
+<CascadingValue Value="info" IsFixed="true">
+    <div class="shell">
+        <NavMenu />
+        <main class="content">
+            @Body
+        </main>
+    </div>
+</CascadingValue>
+
+@code {
+    private readonly AppInfo info = new("Blazor Basics", "1.0");
+}

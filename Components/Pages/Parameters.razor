@@ -1,0 +1,67 @@
+@page "/parameters"
+
+<PageTitle>Component parameters</PageTitle>
+
+<h1>Component parameters</h1>
+<p class="lede">
+    Components talk to each other through parameters (data down), <code>EventCallback</code>s
+    (events up), child content (markup in), and cascading values (data to all descendants).
+</p>
+
+<section class="panel">
+    <h2>Parameters and child content</h2>
+    <AlertBox Kind="AlertBox.AlertKind.Info" Title="Heads up">
+        Anything between the tags becomes <code>ChildContent</code>.
+    </AlertBox>
+
+    <AlertBox Kind="AlertBox.AlertKind.Warning" Dismissible="true" OnDismissed="HandleDismissed">
+        This one can be dismissed. Try it.
+    </AlertBox>
+
+    @if (dismissCount > 0)
+    {
+        <p class="note">The parent was notified through an EventCallback (@dismissCount).</p>
+    }
+</section>
+
+<section class="panel">
+    <h2>Two-way binding between components</h2>
+    <Rating @bind-Value="rating" />
+    <p>Your rating: @rating of 5</p>
+    <button class="btn ghost" @onclick="() => rating = 0">Clear</button>
+</section>
+
+<section class="panel">
+    <h2>Templated component</h2>
+    <TemplateList Items="languages">
+        <ItemTemplate Context="lang">
+            <strong>@lang.Name</strong> <span class="note">@lang.Note</span>
+        </ItemTemplate>
+    </TemplateList>
+</section>
+
+<section class="panel">
+    <h2>Cascading value</h2>
+    <p>
+        <code>MainLayout</code> provides an <code>AppInfo</code> value. This page reads it without
+        any parameter being passed: <strong>@Info?.Name</strong>, version @Info?.Version.
+    </p>
+</section>
+
+@code {
+    [CascadingParameter] public AppInfo? Info { get; set; }
+
+    private int rating = 3;
+    private int dismissCount;
+
+    private record Language(string Name, string Note);
+
+    private readonly List<Language> languages =
+    [
+        new("C#", "Runs on the server (or WebAssembly) in Blazor"),
+        new("Razor", "Markup plus C#"),
+        new("CSS", "Scoped per component with .razor.css files")
+    ];
+
+    private void HandleDismissed() => dismissCount++;
+}

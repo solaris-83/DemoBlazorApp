@@ -1,0 +1,51 @@
+@page "/counter"
+
+<PageTitle>Events and state</PageTitle>
+
+<h1>Events and state</h1>
+<p class="lede">
+    Fields in <code>@@code</code> are your component's state. When an event handler finishes,
+    Blazor re-renders the component and updates only the parts of the DOM that changed.
+</p>
+
+<section class="panel">
+    <p class="big" aria-live="polite">@count</p>
+
+    <div class="row">
+        <button class="btn" @onclick="Decrement">Subtract @step</button>
+
+        @* Handler that receives event arguments: hold Shift for a x10 jump *@
+        <button class="btn primary" @onclick="Increment">Add @step (Shift: x10)</button>
+
+        @* Inline lambda for tiny handlers *@
+        <button class="btn ghost" @onclick="() => count = 0">Reset</button>
+    </div>
+
+    <label class="field">
+        Step size
+        <input type="number" min="1" @bind="step" />
+    </label>
+</section>
+
+<section class="panel">
+    <h2>Other events</h2>
+    <input placeholder="Press any key here" @onkeydown="OnKey" />
+    <p>Last key: <code>@(lastKey ?? "none")</code></p>
+
+    <div class="hover-zone" @onmouseover="() => hovering = true" @onmouseout="() => hovering = false">
+        @(hovering ? "The pointer is over this box." : "Move the pointer over this box.")
+    </div>
+</section>
+
+@code {
+    private int count;
+    private int step = 1;
+    private string? lastKey;
+    private bool hovering;
+
+    private void Increment(MouseEventArgs e) => count += e.ShiftKey ? step * 10 : step;
+
+    private void Decrement() => count -= step;
+
+    private void OnKey(KeyboardEventArgs e) => lastKey = e.Key;
+}

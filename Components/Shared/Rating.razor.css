@@ -1,0 +1,4 @@
+.star { background: none; border: 0; font-size: 1.75rem; cursor: pointer; padding: 0 .1rem; }
+.star.on  { color: #f59e0b; }
+.star.off { color: #cbd5e1; }
+.star:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }

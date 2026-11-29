@@ -1,0 +1,45 @@
+@page "/"
+
+<PageTitle>Blazor Basics</PageTitle>
+
+<h1>Blazor fundamentals, one page per idea</h1>
+<p class="lede">
+    Blazor lets you build interactive web UI with C# instead of JavaScript. Every page here is a
+    <em>component</em>: a <code>.razor</code> file mixing HTML markup with C#. Open each topic,
+    then read its source file next to the running page.
+</p>
+
+@foreach (var topic in topics)
+{
+    <a class="topic" href="@topic.Href">
+        <strong>@topic.Title</strong>
+        <span>@topic.Summary</span>
+        <code>@topic.File</code>
+    </a>
+}
+
+<h2>Project map</h2>
+<ul class="plain mono">
+    <li><code>Program.cs</code>: app startup and service registration</li>
+    <li><code>Components/App.razor</code>: the HTML shell and render mode</li>
+    <li><code>Components/Routes.razor</code>: the router</li>
+    <li><code>Components/Layout/</code>: layout and navigation</li>
+    <li><code>Components/Pages/</code>: routable components (have <code>@@page</code>)</li>
+    <li><code>Components/Shared/</code>: reusable components</li>
+    <li><code>Models/</code> and <code>Services/</code>: plain C# classes</li>
+</ul>
+
+@code {
+    private record Topic(string Title, string Summary, string Href, string File);
+
+    private readonly Topic[] topics =
+    [
+        new("Events and state", "@onclick, event arguments, and how the UI updates.", "counter", "Counter.razor"),
+        new("Data binding", "@bind, conditionals, loops, and computed values.", "binding", "Binding.razor"),
+        new("Component parameters", "Parameters, EventCallback, child content, cascading values.", "parameters", "Parameters.razor"),
+        new("Lifecycle", "Initialization, rendering, disposal, and JavaScript interop.", "lifecycle", "Lifecycle.razor"),
+        new("Services (DI)", "Inject a service, load data asynchronously, share state.", "todos", "Todos.razor"),
+        new("Forms and validation", "EditForm, input components, and DataAnnotations.", "forms", "Forms.razor"),
+        new("Routing", "Route parameters, query strings, and programmatic navigation.", "routing", "Routing.razor"),
+    ];
+}

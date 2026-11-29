@@ -1,0 +1,97 @@
+@page "/binding"
+
+<PageTitle>Data binding</PageTitle>
+
+<h1>Data binding and rendering</h1>
+<p class="lede">
+    <code>@@bind</code> connects an input to a field in both directions. Razor syntax
+    (<code>@@if</code>, <code>@@foreach</code>, <code>@@switch</code>) controls what gets rendered.
+</p>
+
+<section class="panel">
+    <h2>Two-way binding</h2>
+    @* By default @bind updates when the input loses focus. "oninput" updates on every keystroke. *@
+    <input @bind="name" @bind:event="oninput" placeholder="Your name" />
+    <p>@(string.IsNullOrWhiteSpace(name) ? "Type your name above." : $"Hello, {name}!")</p>
+
+    <label class="field">
+        Celsius
+        <input type="number" @bind="celsius" @bind:event="oninput" />
+    </label>
+    <p>@celsius °C = @Fahrenheit.ToString("0.#") °F</p>
+
+    <label class="check">
+        <input type="checkbox" @bind="showDetails" />
+        Show details
+    </label>
+    @if (showDetails)
+    {
+        <p class="note">Checkboxes bind to <code>bool</code> fields.</p>
+    }
+</section>
+
+<section class="panel">
+    <h2>Select and enum</h2>
+    <select @bind="level">
+        @foreach (var option in Enum.GetValues<Level>())
+        {
+            <option value="@option">@option</option>
+        }
+    </select>
+
+    @switch (level)
+    {
+        case Level.Beginner:
+            <p>Start with components and data binding.</p>
+            break;
+        case Level.Intermediate:
+            <p>Try templated components and JS interop.</p>
+            break;
+        default:
+            <p>Explore custom render modes and state containers.</p>
+            break;
+    }
+</section>
+
+<section class="panel">
+    <h2>Lists with @@foreach</h2>
+    @* @bind:after runs a method after the bound value changes *@
+    <input @bind="search" @bind:event="oninput" @bind:after="OnSearchChanged" placeholder="Filter fruit" />
+    <p class="note">Filter changed @searchChanges times.</p>
+
+    @if (!Filtered.Any())
+    {
+        <p>No fruit matches "@search".</p>
+    }
+    else
+    {
+        <ul class="plain">
+            @* @key helps Blazor track items when the list changes *@
+            @foreach (var fruit in Filtered)
+            {
+                <li @key="fruit">@fruit</li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private enum Level { Beginner, Intermediate, Advanced }
+
+    private string name = "";
+    private double celsius = 20;
+    private bool showDetails;
+    private Level level = Level.Beginner;
+
+    private string search = "";
+    private int searchChanges;
+    private readonly string[] fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Mango", "Peach", "Pear"];
+
+    // Computed properties are re-evaluated on every render.
+    private double Fahrenheit => celsius * 9 / 5 + 32;
+
+    private IEnumerable<string> Filtered =>
+        fruits.Where(f => f.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+    private void OnSearchChanged() => searchChanges++;
+}

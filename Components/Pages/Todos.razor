@@ -1,0 +1,83 @@
+@page "/todos"
+@inject ITodoService TodoService
+
+<PageTitle>Services (DI)</PageTitle>
+
+<h1>Services and dependency injection</h1>
+<p class="lede">
+    <code>@@inject</code> asks the DI container for a service registered in <code>Program.cs</code>.
+    The component depends on the <code>ITodoService</code> interface, not on a concrete class.
+</p>
+
+<section class="panel">
+    <div class="row">
+        <input placeholder="What needs doing?" @bind="newTitle" @bind:event="oninput" @onkeydown="OnKey" />
+        <button class="btn primary" @onclick="Add" disabled="@string.IsNullOrWhiteSpace(newTitle)">Add task</button>
+    </div>
+
+    <div class="row tabs">
+        @foreach (var f in Enum.GetValues<Filter>())
+        {
+            <button class="btn @(filter == f ? "primary" : "ghost")" @onclick="() => filter = f">@f</button>
+        }
+    </div>
+
+    @if (todos is null)
+    {
+        <p class="note">Loading tasks...</p>
+    }
+    else if (!Visible.Any())
+    {
+        <p class="note">Nothing here. Add a task above.</p>
+    }
+    else
+    {
+        <ul class="plain todos">
+            @foreach (var todo in Visible)
+            {
+                <TodoRow @key="todo.Id" Todo="todo" OnToggle="Toggle" OnDelete="Delete" />
+            }
+        </ul>
+        <p class="note">@todos.Count(t => !t.IsDone) remaining</p>
+    }
+</section>
+
+@code {
+    private enum Filter { All, Active, Done }
+
+    private List<Todo>? todos;
+    private string newTitle = "";
+    private Filter filter = Filter.All;
+
+    private IEnumerable<Todo> Visible => (todos ?? []).Where(t => filter switch
+    {
+        Filter.Active => !t.IsDone,
+        Filter.Done => t.IsDone,
+        _ => true
+    });
+
+    protected override async Task OnInitializedAsync()
+    {
+        todos = (await TodoService.GetAllAsync()).ToList();
+    }
+
+    private async Task Add()
+    {
+        if (string.IsNullOrWhiteSpace(newTitle)) return;
+        todos!.Add(await TodoService.AddAsync(newTitle));
+        newTitle = "";
+    }
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Add();
+    }
+
+    private async Task Toggle(Todo todo) => await TodoService.ToggleAsync(todo.Id);
+
+    private async Task Delete(Todo todo)
+    {
+        await TodoService.DeleteAsync(todo.Id);
+        todos!.Remove(todo);
+    }
+}

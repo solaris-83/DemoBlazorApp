@@ -1,0 +1,13 @@
+<li class="todo @(Todo.IsDone ? "done" : "")">
+    <label>
+        <input type="checkbox" checked="@Todo.IsDone" @onchange="() => OnToggle.InvokeAsync(Todo)" />
+        <span>@Todo.Title</span>
+    </label>
+    <button class="btn ghost small" @onclick="() => OnDelete.InvokeAsync(Todo)">Delete</button>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public Todo Todo { get; set; } = default!;
+    [Parameter] public EventCallback<Todo> OnToggle { get; set; }
+    [Parameter] public EventCallback<Todo> OnDelete { get; set; }
+}

@@ -1,0 +1,16 @@
+/* Scoped CSS: these rules only apply to elements rendered by AlertBox. */
+.alert {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid var(--c);
+    background: color-mix(in srgb, var(--c) 10%, white);
+    border-radius: 4px;
+    margin: .75rem 0;
+}
+.alert.info    { --c: #2563eb; }
+.alert.success { --c: #0f9d6a; }
+.alert.warning { --c: #d97706; }
+.alert strong { display: block; margin-bottom: .15rem; }
+.close { background: none; border: 0; font-size: 1.25rem; cursor: pointer; line-height: 1; }

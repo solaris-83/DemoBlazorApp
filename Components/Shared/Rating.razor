@@ -1,0 +1,20 @@
+@* Supports two-way binding from the parent:  <Rating @bind-Value="stars" />
+   The convention is a "Value" parameter plus a "ValueChanged" EventCallback. *@
+<div class="rating" role="group" aria-label="Rating">
+    @for (var i = 1; i <= Max; i++)
+    {
+        var star = i; // capture the loop variable for the lambda
+        <button type="button"
+                class="star @(star <= Value ? "on" : "off")"
+                aria-label="@star out of @Max"
+                @onclick="() => Select(star)">★</button>
+    }
+</div>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public int Max { get; set; } = 5;
+
+    private Task Select(int value) => ValueChanged.InvokeAsync(value);
+}

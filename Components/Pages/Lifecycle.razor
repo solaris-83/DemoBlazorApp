@@ -1,0 +1,91 @@
+@page "/lifecycle"
+@implements IDisposable
+@inject IJSRuntime JS
+
+<PageTitle>Lifecycle</PageTitle>
+
+<h1>Component lifecycle</h1>
+<p class="lede">
+    Blazor calls methods you can override as a component is created, rendered, and removed.
+    The log below shows the order. Navigate away and back to see it again.
+</p>
+
+<section class="panel">
+    <div class="row">
+        <input @ref="nameInput" placeholder="Focused from OnAfterRenderAsync" />
+        <button class="btn" @onclick="Rerender">Force re-render</button>
+        <button class="btn" @onclick="CallJs">Call JavaScript</button>
+    </div>
+
+    @if (!loaded)
+    {
+        <p class="note">Loading (OnInitializedAsync is still running)...</p>
+    }
+    else
+    {
+        <p>Seconds on this page: <strong>@seconds</strong> (updated by a timer)</p>
+        @if (timeZone is not null)
+        {
+            <p>Browser time zone from JS: <code>@timeZone</code></p>
+        }
+    }
+
+    <ol class="log">
+        @foreach (var line in log)
+        {
+            <li>@line</li>
+        }
+    </ol>
+</section>
+
+@code {
+    private readonly List<string> log = [];
+    private ElementReference nameInput;
+    private System.Timers.Timer? timer;
+    private bool loaded;
+    private int seconds;
+    private string? timeZone;
+
+    protected override void OnInitialized() => Log("OnInitialized");
+
+    protected override async Task OnInitializedAsync()
+    {
+        Log("OnInitializedAsync: start");
+        await Task.Delay(800); // pretend to load data
+        loaded = true;
+        Log("OnInitializedAsync: done");
+    }
+
+    protected override void OnParametersSet() => Log("OnParametersSet");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // JS interop and element references are only safe after the first render.
+        if (!firstRender) return;
+
+        Log("OnAfterRender (first render)");
+        await nameInput.FocusAsync();
+
+        timer = new System.Timers.Timer(1000);
+        timer.Elapsed += (_, _) => InvokeAsync(() =>
+        {
+            seconds++;
+            StateHasChanged(); // callbacks from outside Blazor must request a re-render
+        });
+        timer.Start();
+    }
+
+    private void Rerender() => Log("Button clicked: render will run again");
+
+    private async Task CallJs()
+    {
+        timeZone = await JS.InvokeAsync<string>("blazorBasics.timeZone");
+        await JS.InvokeVoidAsync("blazorBasics.notify", "Hello from C#!");
+        Log("Called JavaScript functions from interop.js");
+    }
+
+    private void Log(string message) => log.Add($"{DateTime.Now:HH:mm:ss.fff}  {message}");
+
+    // IDisposable: clean up anything the component owns.
+    public void Dispose() => timer?.Dispose();
+}

@@ -1,0 +1,14 @@
+@* A generic, templated component. The parent decides how each item looks. *@
+@typeparam TItem
+
+<ul class="plain">
+    @foreach (var item in Items)
+    {
+        <li>@ItemTemplate(item)</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+    [Parameter, EditorRequired] public RenderFragment<TItem> ItemTemplate { get; set; } = default!;
+}
